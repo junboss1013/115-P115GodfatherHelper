@@ -383,8 +383,6 @@ const config = reactive({
   godfather_seeders_weight: 1.0,
   godfather_max_results: 8,
   godfather_target_cid: '',
-  godfather_webhook_url: '',
-  godfather_webhook_token: '',
   strm_url_format: 'pickcode',
   link_redirect_mode: 'cookie',
   cookies: '',

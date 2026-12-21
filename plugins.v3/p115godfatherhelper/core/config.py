@@ -427,12 +427,6 @@ class ConfigManager(BaseModel):
     godfather_target_cid: Optional[str] = Field(
         default="", description="教父转存目标目录 CID（留空=115 根目录）"
     )
-    godfather_webhook_url: Optional[str] = Field(
-        default="", description="转存成功后触发的刷新 Webhook 地址（可选）"
-    )
-    godfather_webhook_token: Optional[str] = Field(
-        default="", description="刷新 Webhook Token（可选）"
-    )
     strm_url_format: str = Field(
         default="pickcode", min_length=1, description="生成 STRM URL 格式"
     )

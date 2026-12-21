@@ -167,29 +167,6 @@
           hide-details
         />
       </AppleSettingsRow>
-
-      <AppleSettingsRow title="strm-gen 刷新地址（可选）" description="转存成功后 POST 此地址触发刷新，留空则不触发" wide-control>
-        <v-text-field
-          v-model="config.godfather_webhook_url"
-          label="strm-gen 刷新地址"
-          placeholder="http://192.168.1.10:5679/refresh"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
-        />
-      </AppleSettingsRow>
-
-      <AppleSettingsRow title="Webhook Token（可选）" description="需与刷新服务的 token 一致" wide-control>
-        <v-text-field
-          v-model="config.godfather_webhook_token"
-          label="Webhook Token"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
-        />
-      </AppleSettingsRow>
     </AppleSettingsGroup>
 
     <div class="p115-callout p115-callout--info">

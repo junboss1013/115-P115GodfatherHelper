@@ -28,7 +28,6 @@
 
 - 复用主插件「基础设置」中的 **115 Cookie** 及 115 客户端能力，无需重复填写；
 - 教父站支持账号密码自动登录（含 PoW 人机验证，使用内置 Playwright 浏览器）或手动 Cookie；
-- 转存成功后可 POST 一次 **strm-gen webhook**，让 Emby 媒体库立即刷新，不必等定时任务；失败不影响转存主流程；
 - 教父模块初始化失败（例如缺少浏览器依赖）不影响 STRM 助手其他功能。
 
 **已按要求移除**：原教父插件的自动分类、自动创建分类目录（`影视库/电影/电视剧/片名 (年份)/Season XX`）、自动重命名、自动识别媒体类型、订阅联动等能力。
@@ -75,8 +74,6 @@
 | 做种数权重 | `godfather_seeders_weight` | `1.0` | 资源排序中做种数得分权重 |
 | 影视列表展示条数 | `godfather_max_results` | `8` | `片名?` 搜索结果最多展示多少部（1–20） |
 | 转存目标目录 CID | `godfather_target_cid` | 空（根目录 `0`） | 固定转存的 115 目录 ID，不会自动创建目录 |
-| strm-gen webhook 地址 | `godfather_webhook_url` | 空 | 转存成功后 POST 触发刷新 |
-| strm-gen webhook Token | `godfather_webhook_token` | 空 | webhook 鉴权（可选） |
 
 > 115 Cookie / 账号仍在插件「基础设置」分区配置与维护，教父转存直接复用；同时插件需处于启用状态且 `godfather_enabled` 打开。
 
@@ -97,7 +94,6 @@
 │   │   ├── godfather_client.py           # 教父站搜索/登录（PoW 浏览器）
 │   │   ├── pan115_client.py              # 115 转存/离线下载客户端
 │   │   ├── resource_parser.py            # 资源解析与画质/做种排序
-│   │   └── refresh_webhook.py            # strm-gen 刷新
 │   ├── dist/                             # 已构建前端联邦产物
 │   ├── wheels/                           # 离线依赖 wheel
 │   └── ...                               # STRM 助手原有模块

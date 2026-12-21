@@ -22,16 +22,8 @@ from app.sdk.logging import logger
 from ..core.config import configer
 from .godfather_client import GodfatherClient
 from .pan115_client import Pan115Client
-from .refresh_webhook import trigger_refresh
 from .resource_parser import sort_resources
 
-
-class _RefreshSettings:
-    """适配 refresh_webhook.trigger_refresh 的极简配置对象。"""
-
-    def __init__(self, url: str, token: str):
-        self._webhook_url = url or ""
-        self._webhook_token = token or ""
 
 
 class GodfatherFlow:
@@ -526,17 +518,6 @@ class GodfatherFlow:
 
         success = bool(result.get("state"))
         icon = "✅" if success else "❌"
-        if success:
-            try:
-                trigger_refresh(
-                    _RefreshSettings(
-                        getattr(configer, "godfather_webhook_url", "") or "",
-                        getattr(configer, "godfather_webhook_token", "") or "",
-                    ),
-                    path_hint=keyword,
-                )
-            except Exception as e:
-                logger.warning(f"触发刷新 webhook 失败（不影响转存）: {e}")
         return (
             f"{icon} {result.get('msg', '')}\n"
             f"📁 资源：{resource.get('title', '')[:50]}\n"
