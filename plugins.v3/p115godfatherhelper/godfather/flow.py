@@ -52,6 +52,7 @@ class GodfatherFlow:
         self._pan_cookie: Optional[str] = None
         self._cache: Dict[str, Dict[str, Any]] = {}
         self._page_size = 8
+        self._target_cache: Dict[str, Tuple[str, float]] = {}
 
     # -------------------------------------------------- 生命周期
     def close(self) -> None:
@@ -66,6 +67,7 @@ class GodfatherFlow:
         self._pan_client = None
         self._pan_cookie = None
         self._cache.clear()
+        self._target_cache.clear()
 
     # -------------------------------------------------- 配置读取
     @property
@@ -498,6 +500,34 @@ class GodfatherFlow:
             head += f"\n⚠️ 序号 {','.join(map(str, invalid))} 超出 1-{total} 已忽略"
         self._send(channel, userid, "转存结果", head + "\n" + "\n\n".join(lines))
 
+    def _resolve_target_cid(self, pan115: Any) -> Optional[str]:
+        """
+        解析目标目录：纯数字 CID 直接使用；文件夹名/路径通过 115 列表接口解析为 CID；
+        留空返回根目录 "0"；解析失败返回 None（避免静默落到根目录）。
+        """
+        raw = str(getattr(configer, "godfather_target_cid", "") or "").strip().strip("/")
+        if not raw:
+            return "0"
+        if raw.isdigit():
+            return raw
+        now = time.time()
+        cached = self._target_cache.get(raw)
+        if cached and now - cached[1] < 300:
+            return cached[0]
+        resolver = getattr(pan115, "resolve_folder_cid", None)
+        if not callable(resolver):
+            return None
+        try:
+            cid = resolver(raw)
+        except Exception as e:
+            logger.warning(f"解析 115 目标目录失败: {e}")
+            return None
+        cid = str(cid).strip() if cid not in (None, "") else None
+        if cid and cid.isdigit():
+            self._target_cache[raw] = (cid, now)
+            return cid
+        return None
+
     def _execute(self, resource: Optional[Dict], keyword: str = "") -> str:
         """转存到固定目标目录（默认 115 根目录），不做自动分类/建目录/重命名。"""
         if not resource:
@@ -506,7 +536,15 @@ class GodfatherFlow:
         if not pan115:
             return "❌ 未配置有效的 115 Cookie"
 
-        target_cid = str(getattr(configer, "godfather_target_cid", "") or "").strip() or "0"
+        target_cid = self._resolve_target_cid(pan115)
+        if target_cid is None:
+            raw_target = str(getattr(configer, "godfather_target_cid", "") or "").strip()
+            return (
+                f"❌ 未找到 115 转存目录「{raw_target}」\n"
+                "请在插件设置「转存目标目录」中填写 115 目录的纯数字 CID，"
+                "或与 115 网盘中完全一致的文件夹名称/路径（如 离线下载 或 影视/离线下载）；"
+                "留空则转存到根目录。"
+            )
         try:
             if resource["type"] == "115":
                 result = pan115.receive_share(resource["url"], target_cid)

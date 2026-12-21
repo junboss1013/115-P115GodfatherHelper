@@ -4,7 +4,7 @@
       <v-icon size="16" color="primary" icon="mdi-information-outline" class="mt-0.5 flex-shrink-0" />
       <div>
         <div><strong>教父资源转存（仅转存）</strong>：已并入本插件，115 Cookie 直接复用「基础设置」里的 115 Cookie。</div>
-        <div>聊天中发送 <code>片名?</code> → 回复 <code>选N?</code> 看资源 → 回复 <code>取N?</code> 转存 115；已去除自动分类/建目录/重命名，统一转存到下面设置的目标目录 CID（留空即 115 根目录）。</div>
+        <div>聊天中发送 <code>片名?</code> → 回复 <code>选N?</code> 看资源 → 回复 <code>取N?</code> 转存 115；已去除自动分类/建目录/重命名，统一转存到下面设置的目标目录（填 115 目录 CID 或文件夹名，留空即 115 根目录）。</div>
       </div>
     </div>
 
@@ -114,14 +114,14 @@
       icon="mdi-tray-arrow-down"
     >
       <AppleSettingsRow
-        title="转存目标目录 CID"
-        description="115 网盘目录 ID；留空表示转存到根目录（0）。不会自动创建 影视库/电影/电视剧 等目录"
+        title="转存目标目录"
+        description="推荐填 115 目录 ID（纯数字，115 网页版打开文件夹后地址栏里的数字）；也可直接填 115 网盘里已存在的文件夹名称或路径（如 离线下载 或 影视/离线下载），插件会自动解析为目录 ID；留空=根目录。仅查找已有目录，不会自动创建"
         wide-control
       >
         <v-text-field
           v-model="config.godfather_target_cid"
-          label="目标目录 CID（留空=根目录）"
-          placeholder="0"
+          label="目标目录（CID 或文件夹名，留空=根目录）"
+          placeholder="如 123456789 或 离线下载"
           density="compact"
           variant="outlined"
           hide-details

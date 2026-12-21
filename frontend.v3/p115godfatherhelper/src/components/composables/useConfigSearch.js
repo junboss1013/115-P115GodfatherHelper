@@ -206,7 +206,7 @@ export function useConfigSearch() {
     categoryLabel: '教父转存',
     subTab: '',
     subLabel: '教父资源搜索与 115 转存',
-    title: '教父站账号 · 浏览器验证 PoW · 转存目标目录 CID · 画质/做种权重 · strm-gen 刷新 Webhook',
+    title: '教父站账号 · 浏览器验证 PoW · 转存目标目录（CID/文件夹名） · 画质/做种权重',
     keywords: 'godfather godfather_enabled 教父 转存 115 片名 选N 取N godfather_target_cid godfather_site_username godfather_site_password godfather_use_browser',
   },
 ];

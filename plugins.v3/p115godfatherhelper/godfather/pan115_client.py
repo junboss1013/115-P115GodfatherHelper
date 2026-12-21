@@ -173,54 +173,84 @@ class Pan115Client:
             return []
 
     # -------------------------------------------------- 目录辅助
+    def _list_child_folders(self, parent: str) -> Dict[str, str]:
+        """列出指定目录下的子文件夹，返回 {名称: cid}。offset 分页覆盖较多子项。"""
+        found: Dict[str, str] = {}
+        offset = 0
+        page_size = 200
+        for _ in range(20):  # 最多翻 20 页，避免极端情况下死循环
+            try:
+                resp = self.session.get(
+                    f"{self.WEBAPI}/files",
+                    params={
+                        "cid": str(parent),
+                        "offset": offset,
+                        "limit": page_size,
+                        "show_dir": 1,
+                        "type": 0,
+                    },
+                    timeout=self.timeout,
+                )
+                data = resp.json().get("data") or []
+            except Exception:
+                break
+            if not data:
+                break
+            for it in data:
+                # fc==0 表示文件夹；同时按 name 精确匹配
+                if it.get("fc") == 0 and it.get("n"):
+                    found[str(it["n"])] = str(it.get("cid"))
+            if len(data) < page_size:
+                break
+            offset += page_size
+        return found
+
+    def resolve_folder_cid(self, path_or_name: str) -> Optional[str]:
+        """
+        把「目录 CID / 文件夹名 / 层级路径」解析为 115 目录 CID（只查找，不创建）。
+
+        - "123456"（纯数字）→ 直接作为 CID 返回
+        - "离线下载" → 在根目录下查找同名文件夹
+        - "影视/离线下载" → 逐级查找
+        找不到返回 None。
+        """
+        raw = (path_or_name or "").strip().strip("/")
+        if not raw:
+            return "0"
+        if raw.isdigit():
+            return raw
+        cid = "0"
+        parts = [x.strip() for x in raw.replace("\\", "/").split("/") if x.strip()]
+        for name in parts:
+            folders = self._list_child_folders(cid)
+            if name in folders:
+                cid = folders[name]
+                continue
+            # 兼容用户带 Show 等后缀/前后空格差异：退化为忽略大小写精确匹配
+            matched = next(
+                (v for k, v in folders.items() if k.strip().lower() == name.lower()),
+                None,
+            )
+            if matched:
+                cid = matched
+                continue
+            return None
+        return cid
+
     def get_or_create_folder(self, path: str, parent_cid: str = "0") -> Optional[str]:
         """
         按路径逐级查找/创建目录，返回最终目录 ID。
         path 形如 "媒体库/电影"，留空返回 parent_cid。
-
-        注意：115 的 /files/search 对新建目录存在索引延迟，可能搜不到刚建的目录；
-        且文件夹的 fc 字段为 0（非文件夹为 >0）。因此这里改用 /files 按父 CID
-        列子项查找同名文件夹（fc==0），可靠且不受搜索索引影响。
         """
         path = (path or "").strip().strip("/")
         if not path:
             return parent_cid
         cid = str(parent_cid or "0")
-
-        def _list_folders(parent: str):
-            """列出指定目录下的文件夹，返回 {name: cid}。offset 分页以覆盖较多子项。"""
-            found = {}
-            offset = 0
-            page_size = 200
-            for _ in range(20):  # 最多翻 20 页，避免极端情况下死循环
-                try:
-                    resp = self.session.get(
-                        f"{self.WEBAPI}/files",
-                        params={
-                            "cid": parent, "offset": offset,
-                            "limit": page_size, "show_dir": 1, "type": 0,
-                        },
-                        timeout=self.timeout,
-                    )
-                    data = resp.json().get("data") or []
-                except Exception:
-                    break
-                if not data:
-                    break
-                for it in data:
-                    # fc==0 表示文件夹；同时按 name 精确匹配
-                    if it.get("fc") == 0 and it.get("n"):
-                        found[str(it["n"])] = str(it.get("cid"))
-                if len(data) < page_size:
-                    break
-                offset += page_size
-            return found
-
         for name in path.split("/"):
             name = name.strip()
             if not name:
                 continue
-            folders = _list_folders(cid)
+            folders = self._list_child_folders(cid)
             if name in folders:
                 cid = folders[name]
                 continue
