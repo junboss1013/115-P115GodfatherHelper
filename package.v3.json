@@ -1,0 +1,15 @@
+{
+  "P115GodfatherHelper": {
+    "name": "115网盘教父转存和strm助手",
+    "description": "在 115网盘STRM助手（v3.1.0）全部能力基础上深度合并教父资源转存（v3.5.8）：STRM 生成/同步/整理/302/FUSE 等一条龙 + 聊天中「片名?→选N?→取N?」搜索教父站并转存到 115。教父部分仅保留转存能力，不含自动分类、自动建目录与自动重命名。",
+    "labels": "云盘,资源",
+    "version": "1.0.0",
+    "icon": "P115GodfatherHelper.png",
+    "author": "junboss1013",
+    "system_version": ">=3.2.12",
+    "level": 1,
+    "history": {
+      "v1.0.0": "首个版本：基于 DDSRem/P115StrmHelper v3.1.0 单插件深度合并教父资源转存 v3.5.8；新增「教父转存」设置分区与 UserMessage 交互（片名?→选N?→取N?，支持多选/翻页/中文数字），仅保留转存能力——统一转存到可配置的目标目录 CID，移除自动分类目录、自动重命名等功能；复用主插件 115 Cookie 与 115 客户端能力；转存成功可触发 strm-gen webhook 刷新 Emby 媒体库。"
+    }
+  }
+}
